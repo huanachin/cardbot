@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-theme-primary: #0072bc;
+  --color-theme-secondary: #00c0cc;
+  --color-theme-home: #1b353e;
+  --color-theme-cyan: #00c0cc;
+  --color-theme-green: #2ecc71;
+  --color-theme-yellow: #a4a400;
+  --color-theme-gold: #c8952a;
+  --color-theme-dark: #1b353e;
+
+  --font-family-museo: "MuseoModerno", sans-serif;
+  --font-family-inter: "Inter", sans-serif;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 1s ease-in-out forwards;
+}

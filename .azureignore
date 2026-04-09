@@ -1,0 +1,30 @@
+# Node
+node_modules
+npm-debug.log*
+yarn.lock
+package-lock.json
+
+# Build output (if re-built during deploy)
+dist
+.next
+out
+coverage
+
+# Git / IDE junk
+.git
+.gitignore
+.vscode
+.DS_Store
+
+# Logs & tmp
+logs
+*.log
+tmp
+temp
+
+build
+Dockerfile*
+docker-compose*
+*.md
+
+.azure

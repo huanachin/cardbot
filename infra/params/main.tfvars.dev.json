@@ -1,0 +1,17 @@
+{
+  "name": "carsagent",
+  "location": "swedencentral",
+  "disable_local_auth": false,
+  "container_app_min_replicas": 1,
+  "container_app_max_replicas": 5,
+  "container_cpu_cores": 1,
+  "container_memory_gb": "2Gi",
+  "model_deployments": [
+    {
+      "name": "gpt-4.1-mini",
+      "version": "2025-04-14",
+      "sku_name": "GlobalStandard",
+      "capacity": 50
+    }
+  ]
+}

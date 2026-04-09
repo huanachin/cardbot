@@ -1,0 +1,101 @@
+# ============================================================
+# .gitignore — poc-card (React + Kotlin/Spring Boot + Terraform)
+# ============================================================
+
+# ── Secretos y variables de entorno ─────────────────────────
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.staging
+.azure/**/.env
+
+# ── Node / npm / Vite / React ────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tsbuildinfo
+
+# ── Kotlin / Gradle ──────────────────────────────────────────
+.gradle/
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+local.properties
+gradle-wrapper.jar
+
+# ── .NET / C# ────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+[Pp]ackages/
+[Rr]eleases/
+_ReSharper*/
+TestResults/
+
+# ── Terraform ────────────────────────────────────────────────
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+infra/main.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# ── Docker ───────────────────────────────────────────────────
+.dockerignore
+
+# ── IDEs y editores ──────────────────────────────────────────
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+.project
+.classpath
+.settings/
+*.iml
+
+# ── Sistema operativo ────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── Logs ─────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Cobertura / reportes de tests ────────────────────────────
+coverage/
+.nyc_output/
+htmlcov/
+*.lcov

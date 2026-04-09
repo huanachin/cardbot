@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: nttcard-agent
+metadata:
+  template: azd-init@1.15.1
+
+workflows:
+  up: 
+    steps:
+      - azd: provision
+      - azd: deploy --all
+
+infra:
+  provider: terraform
+  path: ./infra
+
+services:
+
+  nttcars-client:
+    project: .
+    host: containerapp
+    language: js
+    docker:
+      remoteBuild: true
+      path: ./Dockerfile
+      context: .
+      platform: linux/amd64
+
+hooks:
+  preprovision:
+    # Mac/Linux
+    shell: sh
+    # Change target to main.tfvars.json
+    run: cp infra/params/main.tfvars.${AZURE_ENV_NAME}.json infra/main.tfvars.json
+    
+    # Windows
+    windows:
+      shell: pwsh
+      # Change target to main.tfvars.json
+      run: Copy-Item infra/params/main.tfvars.$env:AZURE_ENV_NAME.json infra/main.tfvars.json
