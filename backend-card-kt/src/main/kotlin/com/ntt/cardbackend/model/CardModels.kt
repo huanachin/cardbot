@@ -1,5 +1,6 @@
 package com.ntt.cardbackend.model
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -18,7 +19,7 @@ data class CardItem(
     val features: List<String>,
     val tags: List<String>,
     val description: String,
-    @SerialName("selling_pitch") val sellingPitch: String,
+    @SerialName("selling_pitch") @JsonProperty("selling_pitch") val sellingPitch: String,
     val imageUrl: String,
     val currency: String,
     val cashback: String? = null,
@@ -62,6 +63,24 @@ data class GetCustomerInfoArgs(
 data class ProjectCatalog(val projects: List<ProjectItem>)
 
 @Serializable
+data class ProjectLocation(
+    val address: String,
+    val lat: Double,
+    val lng: Double,
+    val nearbyPlaces: List<String> = emptyList(),
+)
+
+@Serializable
+data class FloorPlan(
+    val name: String,
+    val bedrooms: Int,
+    val bathrooms: Int,
+    val area: Int,
+    val priceFrom: Int,
+    val imageUrl: String,
+)
+
+@Serializable
 data class ProjectItem(
     val id: String,
     val name: String,
@@ -82,10 +101,58 @@ data class ProjectItem(
     val features: List<String>,
     val amenities: List<String> = emptyList(),
     val description: String,
-    @SerialName("selling_pitch") val sellingPitch: String,
+    @SerialName("selling_pitch") @JsonProperty("selling_pitch") val sellingPitch: String,
+    val imageUrl: String,
+    val gallery: List<String> = emptyList(),
+    val location: ProjectLocation? = null,
+    val floorPlans: List<FloorPlan> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val isNew: Boolean = false,
+)
+
+// ─────────────────────────────────────────────────────────────────────────
+// Mortgage Credits
+// ─────────────────────────────────────────────────────────────────────────
+
+@Serializable
+data class MortgageCatalog(val mortgages: List<MortgageItem>)
+
+@Serializable
+data class MortgageItem(
+    val id: String,
+    val name: String,
+    val type: String,               // "Tradicional", "MiVivienda", "Ahorro Local", "Compartido"
+    val currency: String = "PEN",   // PEN, USD, PEN/USD
+    val rateFrom: Double,           // TEA mínima (ej. 6.5)
+    val rateTo: Double? = null,     // TEA máxima (ej. 12.0)
+    val rateType: String = "fija",  // "fija", "variable", "mixta"
+    val minAmount: Int,             // Monto mínimo en soles
+    val maxAmount: Int,             // Monto máximo en soles
+    val minTermYears: Int,          // Plazo mínimo en años
+    val maxTermYears: Int,          // Plazo máximo en años
+    val financingPct: Int,          // % máx. financiamiento (ej. 90)
+    val propertyType: String,       // "Vivienda", "Departamento", "Casa", "Terreno"
+    val benefits: List<String>,
+    val requirements: List<String>,
+    val features: List<String>,
+    val description: String,
+    @SerialName("selling_pitch") @JsonProperty("selling_pitch") val sellingPitch: String,
     val imageUrl: String,
     val tags: List<String> = emptyList(),
     val isNew: Boolean = false,
+)
+
+@Serializable
+data class GetMortgagesArgs(
+    val query: String = "",
+    val type: String? = null,
+    val maxRate: Double? = null,
+    val minAmount: Int? = null,
+    val maxAmount: Int? = null,
+    val minTermYears: Int? = null,
+    val currency: String? = null,
+    val propertyType: String? = null,
+    val topK: Int = 10,
 )
 
 @Serializable

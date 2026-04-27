@@ -3,6 +3,7 @@ package com.ntt.cardbackend.config
 import com.ntt.cardbackend.provider.ImageEditProvider
 import com.ntt.cardbackend.service.CardInventoryProvider
 import com.ntt.cardbackend.service.GeminiImageEditService
+import com.ntt.cardbackend.service.MortgageInventoryProvider
 import com.ntt.cardbackend.service.ProjectInventoryProvider
 import com.openai.client.OpenAIClient
 import com.openai.client.okhttp.OpenAIOkHttpClient
@@ -56,6 +57,11 @@ class AppConfig {
     @Bean
     fun projectInventoryProvider(): ProjectInventoryProvider {
         return ProjectInventoryProvider().also { it.loadAll() }
+    }
+
+    @Bean
+    fun mortgageInventoryProvider(): MortgageInventoryProvider {
+        return MortgageInventoryProvider().also { it.loadAll() }
     }
 
     @Bean

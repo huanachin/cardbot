@@ -21,7 +21,7 @@
       "tags": ["Sin costo"],
       "description": "Ideal para tus operaciones diarias con acceso a toda la red de cajeros y comercios afiliados. La tarjeta esencial para quienes inician su vida financiera.",
       "selling_pitch": "La tarjeta perfecta para empezar tu vida financiera.",
-      "imageUrl": "/tarjetas_ntt-01.png",
+      "imageUrl": "/debito_clasica.png",
       "currency": "PEN",
       "recommendedFor": "Uso diario"
     },
@@ -46,33 +46,35 @@
       "tags": ["Sin costo", "Nuevo"],
       "description": "Más beneficios para quienes buscan aprovechar sus compras al máximo. Con protección internacional y descuentos en cientos de establecimientos.",
       "selling_pitch": "Maximiza cada compra con beneficios exclusivos.",
-      "imageUrl": "/tarjetas_ntt-02.png",
+      "imageUrl": "/debito_plus.png",
       "currency": "PEN",
       "isNew": true,
       "recommendedFor": "Compras frecuentes"
     },
     {
       "id": "card-03",
-      "name": "Débito Gold",
+      "name": "Crédito Gold",
       "type": "Gold",
-      "cardCategory": "debito",
+      "cardCategory": "credito",
       "network": "Mastercard",
       "annualFee": 120,
       "benefits": [
         "Cashback 2% en todas las compras",
         "Acceso a salas VIP en aeropuertos",
-        "Seguro de viaje incluido"
+        "Seguro de viaje internacional incluido",
+        "Millas acumulables en aerolíneas asociadas"
       ],
       "features": [
         "Mastercard Gold Benefits",
+        "Línea de crédito hasta S/ 20,000",
         "Asistencia en viaje 24/7",
         "Cashback automático mensual",
         "Mastercard Airport Experiences"
       ],
-      "tags": ["Premium"],
-      "description": "La experiencia premium para quienes viajan y consumen con frecuencia. Con cashback en cada compra y acceso a beneficios exclusivos en aeropuertos.",
+      "tags": ["Premium", "Viajes"],
+      "description": "La tarjeta de crédito ideal para quienes viajan y consumen con frecuencia. Con cashback en cada compra, acceso a salas VIP y línea de crédito de hasta S/ 20,000.",
       "selling_pitch": "Viaja más, gasta menos con el cashback Gold.",
-      "imageUrl": "/tarjetas_ntt-03.png",
+      "imageUrl": "/credito_gold.png",
       "cashback": "2% en todas las compras",
       "currency": "PEN/USD",
       "recommendedFor": "Viajeros frecuentes"
@@ -98,7 +100,7 @@
       "tags": ["Internacional"],
       "description": "Diseñada para quienes viajan al exterior con frecuencia. Opera en cualquier país del mundo con el respaldo de la red global Visa.",
       "selling_pitch": "Sin límites en el mundo, opera en cualquier país.",
-      "imageUrl": "/tarjetas_ntt-04.png",
+      "imageUrl": "/debito_internacional.png",
       "currency": "USD",
       "recommendedFor": "Viajes internacionales"
     },
@@ -111,19 +113,20 @@
       "annualFee": 0,
       "benefits": [
         "Descuentos en entretenimiento y delivery",
-        "Cashback en aplicaciones digitales",
-        "Beneficios en plataformas de streaming"
+        "Descuentos exclusivos en apps digitales",
+        "Promociones en plataformas de streaming",
+        "Sin mantenimiento mensual"
       ],
       "features": [
         "Sin costo de membresía",
         "Diseño exclusivo edición limitada",
-        "Beneficios en apps y servicios digitales",
-        "Notificaciones instantáneas"
+        "Notificaciones instantáneas de cada movimiento",
+        "Retiros gratis en cajeros NTT"
       ],
       "tags": ["Sin costo", "Jóvenes"],
-      "description": "Creada especialmente para jóvenes de 18 a 30 años que buscan independencia financiera. Con beneficios pensados para tu estilo de vida digital.",
-      "selling_pitch": "Tu primera tarjeta con beneficios para tu estilo de vida.",
-      "imageUrl": "/tarjetas_ntt-05.png",
+      "description": "Creada especialmente para jóvenes de 18 a 30 años que buscan independencia financiera. Con descuentos pensados para tu estilo de vida digital y sin costo de mantenimiento.",
+      "selling_pitch": "Tu primera tarjeta, sin costo y con descuentos para tu estilo de vida.",
+      "imageUrl": "/debito_joven.png",
       "currency": "PEN",
       "isNew": true,
       "recommendedFor": "Jóvenes 18-30 años"
@@ -148,9 +151,9 @@
         "Protección de precio por 60 días"
       ],
       "tags": ["Premium", "Nuevo"],
-      "description": "La tarjeta más exclusiva de NTT Card. Diseñada para clientes que buscan lo mejor en beneficios de viaje, cashback premium y atención personalizada.",
+      "description": "La tarjeta más exclusiva de NTTBank. Diseñada para clientes que buscan lo mejor en beneficios de viaje, cashback premium y atención personalizada.",
       "selling_pitch": "La experiencia más exclusiva con cashback premium y acceso VIP ilimitado.",
-      "imageUrl": "/tarjetas_ntt-06.png",
+      "imageUrl": "/credito_platinum.png",
       "cashback": "3% en compras internacionales",
       "currency": "PEN/USD",
       "isNew": true,
@@ -178,7 +181,7 @@
       "tags": ["Empresarial"],
       "description": "Solución integral para la gestión de gastos empresariales. Permite controlar y monitorear los gastos de tu equipo con herramientas digitales avanzadas.",
       "selling_pitch": "El control total de los gastos de tu empresa en una sola tarjeta.",
-      "imageUrl": "/tarjetas_ntt-07.png",
+      "imageUrl": "/debito_empresarial.png",
       "currency": "PEN/USD",
       "recommendedFor": "Pequeñas y medianas empresas"
     },
@@ -190,10 +193,10 @@
       "network": "Mastercard",
       "annualFee": 0,
       "benefits": [
-        "Cashback 1% en compras online",
-        "Descuentos en marketplaces digitales",
+        "Descuentos exclusivos en marketplaces digitales",
         "Pagos con QR y billeteras digitales",
-        "Ofertas exclusivas en e-commerce"
+        "Ofertas especiales en e-commerce afiliado",
+        "Sin costo de mantenimiento"
       ],
       "features": [
         "Sin costo de membresía",
@@ -202,10 +205,9 @@
         "Compatible con Apple Pay y Google Pay"
       ],
       "tags": ["Sin costo", "Digital", "Nuevo"],
-      "description": "La tarjeta pensada para el mundo digital. Sin plástico, sin costos ocultos. Gestiona todo desde tu celular y disfruta de beneficios exclusivos en compras online.",
+      "description": "La tarjeta de débito pensada para el mundo digital. Sin plástico, sin costos ocultos. Gestiona todo desde tu celular y disfruta de descuentos exclusivos en tus compras online.",
       "selling_pitch": "100% digital, 0% complicaciones. Tu tarjeta vive en tu celular.",
-      "imageUrl": "/tarjetas_ntt-08.png",
-      "cashback": "1% en compras online",
+      "imageUrl": "/debito_digital.png",
       "currency": "PEN",
       "isNew": true,
       "recommendedFor": "Usuarios digitales y compradores online"
@@ -232,34 +234,35 @@
       "tags": ["Cashback"],
       "description": "La tarjeta que te devuelve dinero por cada compra. Ideal para quienes compran frecuentemente en supermercados, farmacias y comercios del día a día.",
       "selling_pitch": "Gana plata con cada compra. Cashback automático sin complicaciones.",
-      "imageUrl": "/tarjetas_ntt-09.png",
+      "imageUrl": "/credito_cashback.png",
       "cashback": "1.5% general, 5% en supermercados",
       "currency": "PEN",
       "recommendedFor": "Compradores frecuentes que buscan ahorro"
     },
     {
       "id": "card-10",
-      "name": "Débito Premium",
+      "name": "Crédito Premium",
       "type": "Premium",
-      "cardCategory": "debito",
+      "cardCategory": "credito",
       "network": "Mastercard",
       "annualFee": 180,
       "benefits": [
         "Cashback 2.5% en restaurantes y entretenimiento",
         "Acceso a salas VIP en aeropuertos nacionales",
         "Seguro de protección de compras",
-        "Descuentos exclusivos en hoteles"
+        "Descuentos exclusivos en hoteles asociados"
       ],
       "features": [
         "Mastercard World Benefits",
+        "Línea de crédito hasta S/ 35,000",
         "Asistente de viajes personalizado",
         "Garantía extendida en compras",
         "Programa de recompensas por fidelidad"
       ],
-      "tags": ["Premium"],
-      "description": "Para quienes disfrutan de la buena vida. Beneficios premium en restaurantes, entretenimiento y viajes con cashback diferenciado en tus categorías favoritas.",
+      "tags": ["Premium", "Gastronomía"],
+      "description": "Tarjeta de crédito para quienes disfrutan de la buena vida. Beneficios premium en restaurantes, entretenimiento y viajes con cashback diferenciado y línea de crédito de hasta S/ 35,000.",
       "selling_pitch": "Vive premium. Cashback especial en restaurantes y entretenimiento.",
-      "imageUrl": "/tarjetas_ntt-10.png",
+      "imageUrl": "/credito_premium.png",
       "cashback": "2.5% en restaurantes y entretenimiento",
       "currency": "PEN/USD",
       "recommendedFor": "Estilo de vida premium y gastronómico"
@@ -287,7 +290,23 @@
       "amenities": ["Piscina", "Gimnasio", "Área de coworking", "Zona BBQ", "Sala de cine"],
       "description": "Exclusivo proyecto frente al malecón de Miraflores con vista panorámica al océano Pacífico. Departamentos de 1 a 3 dormitorios con acabados de lujo.",
       "selling_pitch": "Vive frente al mar en el corazón de Miraflores.",
-      "imageUrl": "/projects/proj-01.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Malecón de la Reserva 915, Miraflores, Lima",
+        "lat": -12.131389,
+        "lng": -77.030278,
+        "nearbyPlaces": ["Parque del Amor (5 min)", "Larcomar (8 min)", "Óvalo Miraflores (10 min)", "Malecón Cisneros (3 min)"]
+      },
+      "floorPlans": [
+        { "name": "Flat 1 dormitorio", "bedrooms": 1, "bathrooms": 1, "area": 45, "priceFrom": 450000, "imageUrl": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&h=400&fit=crop" },
+        { "name": "Flat 2 dormitorios", "bedrooms": 2, "bathrooms": 2, "area": 78, "priceFrom": 620000, "imageUrl": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&h=400&fit=crop" },
+        { "name": "Flat 3 dormitorios", "bedrooms": 3, "bathrooms": 3, "area": 120, "priceFrom": 850000, "imageUrl": "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Frente al mar", "Premium", "Nuevo"],
       "isNew": true
     },
@@ -312,7 +331,23 @@
       "amenities": ["Piscina temperada", "Gimnasio equipado", "Business center", "Terraza gourmet", "Pet park"],
       "description": "Torre de lujo en el corazón financiero de San Isidro, junto al Parque El Olivar. Departamentos amplios con tecnología inteligente.",
       "selling_pitch": "Lujo y tecnología en el mejor distrito de Lima.",
-      "imageUrl": "/projects/proj-02.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1460317442991-0ec209397118?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1560448075-bb485b067938?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Av. Camino Real 348, San Isidro, Lima",
+        "lat": -12.097778,
+        "lng": -77.037778,
+        "nearbyPlaces": ["Parque El Olivar (3 min)", "Centro Financiero (5 min)", "Real Plaza Salaverry (12 min)", "Country Club (8 min)"]
+      },
+      "floorPlans": [
+        { "name": "Departamento 2 dormitorios", "bedrooms": 2, "bathrooms": 2, "area": 80, "priceFrom": 680000, "imageUrl": "https://images.unsplash.com/photo-1600585152915-d208bec867a1?w=600&h=400&fit=crop" },
+        { "name": "Departamento 3 dormitorios", "bedrooms": 3, "bathrooms": 3, "area": 130, "priceFrom": 890000, "imageUrl": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&h=400&fit=crop" },
+        { "name": "Penthouse 4 dormitorios", "bedrooms": 4, "bathrooms": 4, "area": 180, "priceFrom": 1200000, "imageUrl": "https://images.unsplash.com/photo-1600210491369-e753d80a41f3?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Lujo", "Smart home", "Nuevo"],
       "isNew": true
     },
@@ -337,7 +372,23 @@
       "amenities": ["Juegos para niños", "Área verde central", "Salón de usos múltiples", "Bicicletero"],
       "description": "Proyecto familiar en zona tranquila de Surco con amplias áreas verdes. Ideal para familias jóvenes. Entrega inmediata.",
       "selling_pitch": "Tu hogar familiar en Surco con áreas verdes y entrega inmediata.",
-      "imageUrl": "/projects/proj-03.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Av. Primavera 1200, Santiago de Surco, Lima",
+        "lat": -12.115556,
+        "lng": -76.988611,
+        "nearbyPlaces": ["Jockey Plaza (5 min)", "Parque Loma Amarilla (3 min)", "Universidad de Lima (7 min)", "Real Plaza Primavera (6 min)"]
+      },
+      "floorPlans": [
+        { "name": "Flat 1 dormitorio", "bedrooms": 1, "bathrooms": 1, "area": 42, "priceFrom": 280000, "imageUrl": "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?w=600&h=400&fit=crop" },
+        { "name": "Flat 2 dormitorios", "bedrooms": 2, "bathrooms": 1, "area": 65, "priceFrom": 350000, "imageUrl": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop" },
+        { "name": "Flat 3 dormitorios", "bedrooms": 3, "bathrooms": 2, "area": 95, "priceFrom": 450000, "imageUrl": "https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Familiar", "Entrega inmediata", "Áreas verdes"]
     },
     {
@@ -361,7 +412,22 @@
       "amenities": ["Rooftop bar", "Coworking", "Bicicletero", "Zona de yoga"],
       "description": "Lofts de diseño en el barrio más bohemio de Lima. A pasos del Puente de los Suspiros y la vida cultural de Barranco.",
       "selling_pitch": "Diseño y cultura en el barrio más cool de Lima.",
-      "imageUrl": "/projects/proj-04.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Av. Pedro de Osma 420, Barranco, Lima",
+        "lat": -12.149167,
+        "lng": -77.021944,
+        "nearbyPlaces": ["Puente de los Suspiros (4 min)", "MATE Museo (5 min)", "Parque Municipal (3 min)", "Playa Barranco (8 min)"]
+      },
+      "floorPlans": [
+        { "name": "Loft 1 dormitorio", "bedrooms": 1, "bathrooms": 1, "area": 38, "priceFrom": 320000, "imageUrl": "https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=600&h=400&fit=crop" },
+        { "name": "Loft 2 dormitorios", "bedrooms": 2, "bathrooms": 2, "area": 75, "priceFrom": 520000, "imageUrl": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Diseño", "Bohemio", "Nuevo"],
       "isNew": true
     },
@@ -386,7 +452,23 @@
       "amenities": ["Piscina", "Gimnasio", "Sala de niños", "Lavandería comunal"],
       "description": "Proyecto accesible en San Miguel con excelente conectividad. Ideal para primera vivienda o inversión.",
       "selling_pitch": "Tu primer departamento propio desde S/ 195,000.",
-      "imageUrl": "/projects/proj-05.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1448630360428-65456885c650?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600566753086-00f18fe6ba05?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1556909114-4f5a90f6d8a4?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Av. La Marina 2500, San Miguel, Lima",
+        "lat": -12.076944,
+        "lng": -77.082500,
+        "nearbyPlaces": ["Plaza San Miguel (4 min)", "Costa Verde (7 min)", "PUCP (10 min)", "Megaplaza Santa Anita (15 min)"]
+      },
+      "floorPlans": [
+        { "name": "Flat 1 dormitorio", "bedrooms": 1, "bathrooms": 1, "area": 40, "priceFrom": 195000, "imageUrl": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&h=400&fit=crop" },
+        { "name": "Flat 2 dormitorios", "bedrooms": 2, "bathrooms": 1, "area": 60, "priceFrom": 245000, "imageUrl": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=600&h=400&fit=crop" },
+        { "name": "Flat 3 dormitorios", "bedrooms": 3, "bathrooms": 2, "area": 85, "priceFrom": 320000, "imageUrl": "https://images.unsplash.com/photo-1600566753104-685f4f24cb4d?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Accesible", "Primera vivienda", "Inversión"]
     },
     {
@@ -410,7 +492,23 @@
       "amenities": ["Club house", "Cancha de tenis", "Piscina", "Áreas verdes", "Control de acceso"],
       "description": "Casas de campo en condominio cerrado en La Molina. Amplios espacios para familias que buscan tranquilidad y naturaleza.",
       "selling_pitch": "Casas con jardín propio en el mejor condominio de La Molina.",
-      "imageUrl": "/projects/proj-06.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Av. Javier Prado Este 5500, La Molina, Lima",
+        "lat": -12.085000,
+        "lng": -76.947222,
+        "nearbyPlaces": ["Club La Molina (6 min)", "Colegio Newton (8 min)", "Jockey Plaza (15 min)", "Universidad Agraria (5 min)"]
+      },
+      "floorPlans": [
+        { "name": "Casa 3 dormitorios", "bedrooms": 3, "bathrooms": 2, "area": 150, "priceFrom": 750000, "imageUrl": "https://images.unsplash.com/photo-1600607688618-c7dfe6e7b4a4?w=600&h=400&fit=crop" },
+        { "name": "Casa 4 dormitorios", "bedrooms": 4, "bathrooms": 3, "area": 200, "priceFrom": 920000, "imageUrl": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&h=400&fit=crop" },
+        { "name": "Casa 5 dormitorios", "bedrooms": 5, "bathrooms": 4, "area": 250, "priceFrom": 1100000, "imageUrl": "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Casa", "Condominio", "Familiar"]
     },
     {
@@ -434,7 +532,23 @@
       "amenities": ["Huerto urbano", "Bicicletero", "Coworking verde", "Terraza mirador"],
       "description": "El primer edificio eco-certificado de Magdalena. Ahorra hasta 30% en servicios con tecnología verde.",
       "selling_pitch": "Vive eco-friendly y ahorra en servicios desde el día uno.",
-      "imageUrl": "/projects/proj-07.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Av. Brasil 3200, Magdalena del Mar, Lima",
+        "lat": -12.089444,
+        "lng": -77.072500,
+        "nearbyPlaces": ["Parque Túpac Amaru (3 min)", "Costa Verde (6 min)", "Plaza Magdalena (5 min)", "Colegio Sagrados Corazones (7 min)"]
+      },
+      "floorPlans": [
+        { "name": "Flat eco 1 dormitorio", "bedrooms": 1, "bathrooms": 1, "area": 40, "priceFrom": 240000, "imageUrl": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=600&h=400&fit=crop" },
+        { "name": "Flat eco 2 dormitorios", "bedrooms": 2, "bathrooms": 1, "area": 65, "priceFrom": 310000, "imageUrl": "https://images.unsplash.com/photo-1600566753103-36b5ad7a5aed?w=600&h=400&fit=crop" },
+        { "name": "Flat eco 3 dormitorios", "bedrooms": 3, "bathrooms": 2, "area": 90, "priceFrom": 410000, "imageUrl": "https://images.unsplash.com/photo-1600210492493-0946911123c4?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Eco-friendly", "Sostenible", "Nuevo"],
       "isNew": true
     },
@@ -459,9 +573,252 @@
       "amenities": ["Coworking", "Lavandería", "Terraza social", "Zona de delivery"],
       "description": "Studios modernos para jóvenes profesionales en el corazón de Jesús María, a pasos del Campo de Marte y la Línea 1 del Metro.",
       "selling_pitch": "Tu primer depa propio desde S/ 165,000 en Jesús María.",
-      "imageUrl": "/projects/proj-08.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=600&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&h=500&fit=crop",
+        "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&h=500&fit=crop"
+      ],
+      "location": {
+        "address": "Jr. Horacio Urteaga 800, Jesús María, Lima",
+        "lat": -12.073889,
+        "lng": -77.046944,
+        "nearbyPlaces": ["Campo de Marte (3 min)", "Estación Metro Dos de Mayo (4 min)", "Real Plaza Salaverry (6 min)", "Parque de la Reserva (8 min)"]
+      },
+      "floorPlans": [
+        { "name": "Studio 28 m²", "bedrooms": 1, "bathrooms": 1, "area": 28, "priceFrom": 165000, "imageUrl": "https://images.unsplash.com/photo-1598928636135-d146006ff4be?w=600&h=400&fit=crop" },
+        { "name": "Studio amplio 45 m²", "bedrooms": 1, "bathrooms": 1, "area": 45, "priceFrom": 220000, "imageUrl": "https://images.unsplash.com/photo-1600210491969-13a3dc55f7f9?w=600&h=400&fit=crop" }
+      ],
       "tags": ["Studio", "Jóvenes", "Inversión", "Nuevo"],
       "isNew": true
+    }
+  ],
+  "mortgages": [
+    {
+      "id": "mort-01",
+      "name": "Hipotecario Tradicional",
+      "type": "Tradicional",
+      "currency": "PEN/USD",
+      "rateFrom": 7.5,
+      "rateTo": 12.0,
+      "rateType": "fija",
+      "minAmount": 32000,
+      "maxAmount": 2000000,
+      "minTermYears": 4,
+      "maxTermYears": 25,
+      "financingPct": 90,
+      "propertyType": "Vivienda",
+      "benefits": [
+        "Financiamiento hasta 90% del valor del inmueble",
+        "Prepagos ilimitados sin costo",
+        "Seguro de desgravamen incluido",
+        "Tasa preferencial para clientes del banco"
+      ],
+      "requirements": [
+        "Mayor de 21 años",
+        "Ingreso mínimo de S/ 2,500",
+        "Antigüedad laboral mínima de 1 año",
+        "Buen historial crediticio"
+      ],
+      "features": [
+        "Plazo de 4 a 25 años",
+        "Tasa fija los primeros 5 años",
+        "Cuotas en soles o dólares",
+        "Desembolso en 15 días hábiles"
+      ],
+      "description": "El crédito hipotecario más versátil para comprar, ampliar o remodelar tu vivienda. Financia hasta el 90% del valor del inmueble con tasas competitivas y plazos flexibles.",
+      "selling_pitch": "Tu vivienda propia con hasta 90% de financiamiento y prepagos sin costo.",
+      "imageUrl": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&h=600&fit=crop&auto=format",
+      "tags": ["Popular", "Flexible"],
+      "isNew": false
+    },
+    {
+      "id": "mort-02",
+      "name": "MiVivienda",
+      "type": "MiVivienda",
+      "currency": "PEN",
+      "rateFrom": 6.5,
+      "rateTo": 9.5,
+      "rateType": "fija",
+      "minAmount": 65200,
+      "maxAmount": 355100,
+      "minTermYears": 5,
+      "maxTermYears": 20,
+      "financingPct": 90,
+      "propertyType": "Vivienda",
+      "benefits": [
+        "Bono del Buen Pagador hasta S/ 5,400",
+        "Tasas preferenciales del programa estatal",
+        "Cuota inicial desde 10%",
+        "Prepagos ilimitados sin penalidad"
+      ],
+      "requirements": [
+        "No ser propietario de otra vivienda",
+        "No haber recibido apoyo habitacional del Estado",
+        "Ingreso mínimo de S/ 2,000",
+        "Vivienda dentro del rango de precios del programa"
+      ],
+      "features": [
+        "Plazo de 5 a 20 años",
+        "Bono del Buen Pagador automático",
+        "Solo en soles",
+        "Tasa fija durante todo el crédito"
+      ],
+      "description": "Programa del Estado para acceder a tu primera vivienda con condiciones especiales. Recibe el Bono del Buen Pagador y tasas preferenciales.",
+      "selling_pitch": "Tu primera vivienda con bono estatal de hasta S/ 5,400.",
+      "imageUrl": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&h=600&fit=crop&auto=format",
+      "tags": ["Primera vivienda", "Bono estatal", "Nuevo"],
+      "isNew": true
+    },
+    {
+      "id": "mort-03",
+      "name": "Hipotecario Ahorro Local",
+      "type": "Ahorro Local",
+      "currency": "PEN",
+      "rateFrom": 7.0,
+      "rateTo": 10.5,
+      "rateType": "fija",
+      "minAmount": 32000,
+      "maxAmount": 500000,
+      "minTermYears": 4,
+      "maxTermYears": 25,
+      "financingPct": 90,
+      "propertyType": "Vivienda",
+      "benefits": [
+        "Demuestra capacidad de ahorro en vez de ingresos formales",
+        "Financia primera o segunda vivienda",
+        "Prepagos ilimitados sin costo",
+        "Acceso a clientes con ingresos mixtos"
+      ],
+      "requirements": [
+        "Ahorro sostenido mínimo de 4 meses",
+        "Cuenta de ahorros en el banco",
+        "Mayor de 21 años",
+        "Sin deudas vencidas"
+      ],
+      "features": [
+        "Plazo de 4 a 25 años",
+        "Evaluación por historial de ahorro",
+        "Tasa fija los primeros 3 años",
+        "Ideal para independientes"
+      ],
+      "description": "Crédito hipotecario para quienes demuestran capacidad de ahorro. Ideal para trabajadores independientes o con ingresos mixtos.",
+      "selling_pitch": "Accede a tu vivienda demostrando tu capacidad de ahorro.",
+      "imageUrl": "https://images.unsplash.com/photo-1448630360428-65456885c650?w=1200&h=600&fit=crop&auto=format",
+      "tags": ["Independientes", "Ahorro"]
+    },
+    {
+      "id": "mort-04",
+      "name": "Hipotecario Compartido",
+      "type": "Compartido",
+      "currency": "PEN/USD",
+      "rateFrom": 7.5,
+      "rateTo": 11.5,
+      "rateType": "fija",
+      "minAmount": 65000,
+      "maxAmount": 1500000,
+      "minTermYears": 4,
+      "maxTermYears": 25,
+      "financingPct": 90,
+      "propertyType": "Vivienda",
+      "benefits": [
+        "Evaluación conjunta de ingresos de ambos solicitantes",
+        "Cada persona obtiene su propio crédito",
+        "Mayor capacidad de endeudamiento",
+        "Prepagos ilimitados sin costo"
+      ],
+      "requirements": [
+        "Dos solicitantes con ingresos demostrables",
+        "Ambos mayores de 21 años",
+        "Buen historial crediticio de ambos",
+        "No es necesario ser familiares"
+      ],
+      "features": [
+        "Plazo de 4 a 25 años",
+        "Dos créditos individuales sobre un mismo inmueble",
+        "Cuotas en soles o dólares",
+        "Ideal para parejas o socios"
+      ],
+      "description": "Compra tu vivienda juntando ingresos con otra persona. Cada uno obtiene un crédito individual con evaluación conjunta.",
+      "selling_pitch": "Compra en pareja o con un socio, juntando sus ingresos.",
+      "imageUrl": "https://images.unsplash.com/photo-1460317442991-0ec209397118?w=1200&h=600&fit=crop&auto=format",
+      "tags": ["Parejas", "Mayor capacidad"],
+      "isNew": true
+    },
+    {
+      "id": "mort-05",
+      "name": "Hipotecario Verde",
+      "type": "Tradicional",
+      "currency": "PEN",
+      "rateFrom": 6.9,
+      "rateTo": 10.0,
+      "rateType": "fija",
+      "minAmount": 50000,
+      "maxAmount": 1000000,
+      "minTermYears": 5,
+      "maxTermYears": 25,
+      "financingPct": 90,
+      "propertyType": "Departamento",
+      "benefits": [
+        "Tasa preferencial para viviendas eco-certificadas",
+        "Financiamiento hasta 90%",
+        "Ahorro en servicios por eficiencia energética",
+        "Prepagos ilimitados"
+      ],
+      "requirements": [
+        "Vivienda con certificación EDGE, LEED o equivalente",
+        "Mayor de 21 años",
+        "Ingreso mínimo de S/ 3,000",
+        "Buen historial crediticio"
+      ],
+      "features": [
+        "Plazo de 5 a 25 años",
+        "Descuento de 0.5% en la tasa para viviendas verdes",
+        "Solo en soles",
+        "Desembolso en 15 días hábiles"
+      ],
+      "description": "Crédito con tasa preferencial para viviendas con certificación ambiental. Ahorra en tu cuota y en tus servicios.",
+      "selling_pitch": "Tasa preferencial para viviendas eco-certificadas. Ahorra desde el día uno.",
+      "imageUrl": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=600&fit=crop&auto=format",
+      "tags": ["Eco-friendly", "Tasa baja", "Nuevo"],
+      "isNew": true
+    },
+    {
+      "id": "mort-06",
+      "name": "MiVivienda Alquileres",
+      "type": "MiVivienda",
+      "currency": "PEN",
+      "rateFrom": 6.5,
+      "rateTo": 9.5,
+      "rateType": "fija",
+      "minAmount": 65200,
+      "maxAmount": 355100,
+      "minTermYears": 5,
+      "maxTermYears": 20,
+      "financingPct": 90,
+      "propertyType": "Vivienda",
+      "benefits": [
+        "Sustenta ingresos con recibos de alquiler",
+        "Bono del Buen Pagador hasta S/ 5,400",
+        "Ideal para quienes pagan alquiler puntualmente",
+        "Prepagos ilimitados"
+      ],
+      "requirements": [
+        "Comprobantes de pago de alquiler de los últimos 12 meses",
+        "No ser propietario de otra vivienda",
+        "No haber recibido apoyo habitacional del Estado",
+        "Alquiler puntual y demostrable"
+      ],
+      "features": [
+        "Plazo de 5 a 20 años",
+        "Tu alquiler se convierte en tu historial de pago",
+        "Solo en soles",
+        "Bono automático al ser buen pagador"
+      ],
+      "description": "Si pagas alquiler puntualmente, usa esos comprobantes para acceder a tu propia vivienda con el programa MiVivienda.",
+      "selling_pitch": "Convierte tu alquiler en la cuota de tu propia vivienda.",
+      "imageUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&h=600&fit=crop&auto=format",
+      "tags": ["Alquiler", "Bono estatal"]
     }
   ]
 }

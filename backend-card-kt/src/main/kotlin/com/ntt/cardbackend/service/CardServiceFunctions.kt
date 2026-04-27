@@ -12,7 +12,8 @@ import org.springframework.stereotype.Service
 @Service
 class CardServiceFunctions(
     private val inventory: CardInventoryProvider,
-    private val projectInventory: ProjectInventoryProvider
+    private val projectInventory: ProjectInventoryProvider,
+    private val mortgageInventory: MortgageInventoryProvider
 ) : ToolExecutor {
 
     private val log = LoggerFactory.getLogger(CardServiceFunctions::class.java)
@@ -29,8 +30,10 @@ class CardServiceFunctions(
                 "get_customer_info" -> getCustomerInfo(argumentsJson)
                 "get_cards" -> getCardsInfo(argumentsJson)
                 "get_projects" -> getProjectsInfo(argumentsJson)
+                "get_mortgages" -> getMortgagesInfo(argumentsJson)
                 "web_navigate_card" -> simpleSuccess()
                 "web_navigate_project" -> simpleSuccess()
+                "web_navigate_mortgage" -> simpleSuccess()
                 "web_navigate_cart" -> simpleSuccess()
                 "web_add_to_cart" -> simpleSuccess()
                 "web_remove_from_cart" -> simpleSuccess()
@@ -166,10 +169,10 @@ class CardServiceFunctions(
 
         val topResults = results.take(args.topK)
 
-        // Compact summary for voice — model should speak briefly, not narrate all details
+        // Compact summary for voice — includes IDs so the model can navigate to detail
         val compact = topResults.joinToString("; ") { c ->
             val fee = if (c.annualFee == 0) "gratis" else "S/${c.annualFee}/año"
-            "${c.name} (${c.cardCategory}, ${c.network}, $fee)"
+            "${c.name} [${c.id}] (${c.cardCategory}, ${c.network}, $fee)"
         }
 
         val filterSummary = buildFilterSummary(args)
@@ -180,7 +183,8 @@ class CardServiceFunctions(
                 put(
                     "message",
                     "${topResults.size} tarjeta(s).$filterSummary Resultados: $compact. " +
-                            "El usuario ya ve los detalles en pantalla. Menciona solo nombre y 1 ventaja clave por tarjeta, máximo 2 oraciones por tarjeta."
+                            "El cliente ya ve los detalles en pantalla. Di solo nombre y 1 ventaja clave por tarjeta. " +
+                            "Pregunta cuál le interesa. Para navegar al detalle usa web_navigate_card con el ID entre corchetes."
                 )
             },
             json.encodeToJsonElement(topResults)
@@ -277,28 +281,165 @@ class CardServiceFunctions(
 
     private fun buildProjectResult(results: List<ProjectItem>, args: GetProjectsArgs): ToolResult {
         if (results.isEmpty()) {
+            val reason = buildList {
+                args.maxPrice?.let { add("precio hasta S/ ${"%,d".format(it)}") }
+                args.minBedrooms?.let { add("$it+ dormitorios") }
+                args.minBathrooms?.let { add("$it+ baños") }
+                args.minArea?.let { add("desde ${it}m²") }
+                args.district?.let { add("en $it") }
+                args.status?.let { add(it.lowercase()) }
+                args.type?.let { add(it.lowercase()) }
+            }.joinToString(", ")
             return ToolResult(
                 buildJsonObject {
                     put("success", false)
-                    put("message", "No se encontraron proyectos con esos criterios. Puedes relajar los filtros.")
+                    put("message",
+                        if (reason.isNotBlank()) "No hay proyectos con: $reason. Sugiere al usuario relajar algún filtro."
+                        else "No se encontraron proyectos con esos criterios."
+                    )
                 },
                 json.encodeToJsonElement(emptyList<ProjectItem>())
             )
         }
 
-        // Compact summary for voice — keep it short
+        // Compact summary — includes IDs so the model can navigate to detail
         val compact = results.joinToString("; ") { p ->
             val price = "desde S/${"%,d".format(p.priceFrom)}"
-            "${p.name} en ${p.district} ($price, ${p.bedrooms.first()}-${p.bedrooms.last()} dorm.)"
+            val beds = if (p.bedrooms.size == 1) "${p.bedrooms.first()} dorm."
+                       else "${p.bedrooms.first()}-${p.bedrooms.last()} dorm."
+            "${p.name} [${p.id}] en ${p.district} ($price, $beds)"
         }
+
+        val filterParts = buildList {
+            args.maxPrice?.let { add("precio hasta S/ ${"%,d".format(it)}") }
+            args.minBedrooms?.let { add("$it+ dormitorios") }
+            args.district?.let { add("en $it") }
+            args.status?.let { add(it) }
+            args.type?.let { add(it) }
+        }
+        val filterSummary = if (filterParts.isNotEmpty()) " Filtros: ${filterParts.joinToString(", ")}." else ""
 
         return ToolResult(
             buildJsonObject {
                 put("success", true)
                 put(
                     "message",
-                    "${results.size} proyecto(s). Resultados: $compact. " +
-                            "El usuario ya ve los detalles en pantalla. Menciona solo nombre, distrito y precio, máximo 2 oraciones por proyecto."
+                    "${results.size} proyecto(s).$filterSummary Resultados: $compact. " +
+                            "El cliente ya ve los detalles en pantalla. Di solo nombre, distrito y precio por proyecto. " +
+                            "Pregunta cuál le interesa. Para navegar al detalle usa web_navigate_project con el ID entre corchetes."
+                )
+            },
+            json.encodeToJsonElement(results)
+        )
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // get_mortgages
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private fun getMortgagesInfo(argumentsJson: String): ToolResult {
+        val args = try {
+            json.decodeFromString<GetMortgagesArgs>(argumentsJson)
+        } catch (e: Exception) {
+            log.warn("getMortgagesInfo — invalid args: {} | json: {}", e.message, argumentsJson)
+            return ToolResult(buildJsonObject {
+                put("success", false)
+                put("message", "Invalid arguments provided.")
+            })
+        }
+
+        val hasExactFilters = args.type != null
+                || args.maxRate != null
+                || args.minAmount != null
+                || args.maxAmount != null
+                || args.minTermYears != null
+                || args.currency != null
+                || args.propertyType != null
+
+        val hasTextQuery = args.query.isNotBlank() && args.query != "*"
+
+        val results: List<MortgageItem> = when {
+            hasExactFilters && !hasTextQuery -> {
+                log.info("Mortgages strategy: filter-only")
+                applyMortgageFilters(mortgageInventory.getAllMortgages(), args)
+            }
+            hasExactFilters && hasTextQuery -> {
+                log.info("Mortgages strategy: hybrid | query='{}'", args.query)
+                val preFiltered = applyMortgageFilters(mortgageInventory.getAllMortgages(), args)
+                mortgageInventory.searchInSubset(preFiltered, args.query, args.topK)
+            }
+            hasTextQuery -> {
+                log.info("Mortgages strategy: full-text | query='{}'", args.query)
+                val found = mortgageInventory.searchMortgages(args.query, args.topK)
+                found.ifEmpty { mortgageInventory.getAllMortgages() }
+            }
+            else -> {
+                log.info("Mortgages strategy: full catalog")
+                mortgageInventory.getAllMortgages()
+            }
+        }
+
+        return buildMortgageResult(results.take(args.topK), args)
+    }
+
+    private fun applyMortgageFilters(mortgages: List<MortgageItem>, args: GetMortgagesArgs): List<MortgageItem> =
+        mortgages.filter { m ->
+            val typeOk = args.type?.let { m.type.equals(it, ignoreCase = true) } ?: true
+            val rateOk = args.maxRate?.let { m.rateFrom <= it } ?: true
+            val minAmtOk = args.minAmount?.let { m.maxAmount >= it } ?: true
+            val maxAmtOk = args.maxAmount?.let { m.minAmount <= it } ?: true
+            val termOk = args.minTermYears?.let { m.maxTermYears >= it } ?: true
+            val currencyOk = args.currency?.let {
+                m.currency.equals(it, ignoreCase = true) || m.currency.equals("PEN/USD", ignoreCase = true)
+            } ?: true
+            val propOk = args.propertyType?.let {
+                m.propertyType.equals(it, ignoreCase = true) || m.propertyType.equals("Vivienda", ignoreCase = true)
+            } ?: true
+            typeOk && rateOk && minAmtOk && maxAmtOk && termOk && currencyOk && propOk
+        }
+
+    private fun buildMortgageResult(results: List<MortgageItem>, args: GetMortgagesArgs): ToolResult {
+        if (results.isEmpty()) {
+            val reason = buildList {
+                args.type?.let { add("tipo $it") }
+                args.maxRate?.let { add("tasa hasta $it%") }
+                args.maxAmount?.let { add("monto hasta S/ ${"%,d".format(it)}") }
+                args.currency?.let { add("en $it") }
+            }.joinToString(", ")
+            return ToolResult(
+                buildJsonObject {
+                    put("success", false)
+                    put("message",
+                        if (reason.isNotBlank()) "No hay créditos hipotecarios con: $reason. Sugiere relajar filtros."
+                        else "No se encontraron créditos hipotecarios con esos criterios."
+                    )
+                },
+                json.encodeToJsonElement(emptyList<MortgageItem>())
+            )
+        }
+
+        val compact = results.joinToString("; ") { m ->
+            val rate = "desde ${m.rateFrom}% TEA"
+            val amount = "hasta S/${"%,d".format(m.maxAmount)}"
+            "${m.name} [${m.id}] ($rate, $amount, ${m.maxTermYears} años)"
+        }
+
+        val filterParts = buildList {
+            args.type?.let { add("tipo $it") }
+            args.maxRate?.let { add("tasa hasta $it%") }
+            args.maxAmount?.let { add("monto hasta S/ ${"%,d".format(it)}") }
+            args.currency?.let { add("en $it") }
+        }
+        val filterSummary = if (filterParts.isNotEmpty()) " Filtros: ${filterParts.joinToString(", ")}." else ""
+
+        return ToolResult(
+            buildJsonObject {
+                put("success", true)
+                put(
+                    "message",
+                    "${results.size} crédito(s) hipotecario(s).$filterSummary Resultados: $compact. " +
+                            "El cliente ya ve los detalles en pantalla. Di solo nombre, tasa y plazo máximo. " +
+                            "Pregunta cuál le interesa. Para navegar al detalle usa web_navigate_mortgage con el ID entre corchetes."
                 )
             },
             json.encodeToJsonElement(results)
@@ -323,13 +464,13 @@ class CardServiceFunctions(
     override fun getDefinitions(): List<ToolDefinition> = listOf(
         ToolDefinition(
             name = "get_customer_info",
-            description = "Recupera la información de la cuenta del cliente, incluyendo su historial de tarjetas activas. Utiliza esta herramienta al inicio de la conversación para personalizar la atención.",
+            description = "Recupera información de la cuenta del cliente. Solo llamar si NO conoces su nombre.",
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("userName") {
                         put("type", "string")
-                        put("description", "Nombre del usuario si fue mencionado. Dejar en blanco si no se conoce.")
+                        put("description", "Nombre del usuario si fue mencionado.")
                     }
                 }
             }
@@ -337,113 +478,64 @@ class CardServiceFunctions(
         ToolDefinition(
             name = "get_cards",
             description = """
-                Busca y MUESTRA LA LISTA de tarjetas de NTT Card en pantalla. UNA SOLA llamada.
-                Úsala SIEMPRE que el cliente pida ver, buscar o listar tarjetas.
-                NUNCA uses web_navigate_card directamente — primero muestra la lista con esta herramienta.
+                Busca tarjetas y muestra la lista en pantalla.
+                SIEMPRE usar cuando el cliente pide ver, buscar o listar tarjetas.
+                NUNCA usar web_navigate_card sin haber llamado get_cards primero.
 
-                REGLAS DE USO:
-                - "tarjeta de crédito" → cardCategory = "credito"
-                - "tarjeta de débito" → cardCategory = "debito"
-                - "la mejor de crédito Y débito" / "todas" → NO usar cardCategory (omitir)
-                - Usa sinónimos en `query`: "viaje viajero internacional turismo"
-                - "sin costo" / "gratis" → maxFee = 0
-                - "Visa" / "Mastercard" → network
-                - cashback explícito → onlyCashback = true
-                - novedades → onlyNew = true
-                - No dupliques en `query` lo que ya filtras con otros campos.
-                - Cuando el usuario quiera VER tarjetas → sharedView = true.
+                IMPORTANTE — FILTROS vs QUERY:
+                - Si el cliente da criterios concretos, usa los filtros exactos.
+                  NO inventes un query de texto si solo hay filtros.
+                - "tarjeta de crédito con cashback" → cardCategory="credito", onlyCashback=true
+                - "tarjetas gratis" → maxFee=0
+                - "tarjetas Visa" → network="visa"
+                - Usa query SOLO para búsqueda libre: "algo para viajes" → query="viaje viajero turismo"
+                - "ver todas" → no pongas query ni filtros
             """.trimIndent(),
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("query") {
                         put("type", "string")
-                        put(
-                            "description", """
-                            Términos en español con sinónimos (OR implícito).
-                            NO incluyas categoría (crédito/débito) aquí si ya usas cardCategory.
-                            Ejemplos:
-                              "para viajes"    → "viaje viajero internacional turismo"
-                              "para jóvenes"   → "joven universitario estudiante digital"
-                              "premium top"    → "premium exclusiva top mejor VIP"
-                              "ver todas"      → "*"
-                        """.trimIndent()
-                        )
+                        put("description", "Búsqueda semántica libre. Usa sinónimos. OMITIR si solo usas filtros exactos.")
                     }
                     putJsonObject("cardCategory") {
                         put("type", "string")
                         putJsonArray("enum") { add("debito"); add("credito") }
-                        put(
-                            "description", """
-                            Filtro exacto por categoría. Usar SOLO cuando el usuario pide UNA categoría:
-                            "tarjeta de crédito" → "credito"
-                            "tarjeta de débito" → "debito"
-                            OMITIR si pide ambas o no especifica.
-                        """.trimIndent()
-                        )
+                        put("description", "\"crédito\" → \"credito\", \"débito\" → \"debito\". OMITIR si pide ambas.")
                     }
                     putJsonObject("maxFee") {
                         put("type", "integer")
-                        put(
-                            "description", """
-                            Costo anual máximo en PEN.
-                            "sin costo" | "gratis" | "free" → 0
-                            "económica" | "barata"           → 60
-                            Omitir si no hay restricción de costo.
-                        """.trimIndent()
-                        )
+                        put("description", "Costo anual máximo en PEN. \"gratis\" → 0, \"barata\" → 60.")
                     }
                     putJsonObject("network") {
                         put("type", "string")
                         putJsonArray("enum") { add("visa"); add("mastercard") }
-                        put("description", "Red de la tarjeta. Usar solo si el usuario lo menciona explícitamente.")
+                        put("description", "Solo si el usuario menciona explícitamente Visa o Mastercard.")
                     }
                     putJsonObject("onlyCashback") {
                         put("type", "boolean")
-                        put("description", "true si el usuario pide explícitamente tarjetas con cashback o devolución.")
+                        put("description", "true si pide cashback o devolución explícitamente.")
                     }
                     putJsonObject("onlyNew") {
                         put("type", "boolean")
-                        put("description", "true si el usuario pide tarjetas nuevas o lanzamientos recientes.")
-                    }
-                    putJsonObject("sharedView") {
-                        put("type", "boolean")
-                        put(
-                            "description",
-                            "true para mostrar resultados visualmente al usuario. false si solo necesitas el ID internamente."
-                        )
-                    }
-                    putJsonObject("topK") {
-                        put("type", "integer")
-                        put(
-                            "description", """
-                            Número de tarjetas a devolver y mostrar en pantalla.
-                            SOLO especificar si el usuario pide un número concreto:
-                            "la mejor" / "la más top" → 1
-                            "las 2 mejores" → 2
-                            "muéstrame tarjetas" / "las de crédito" / sin número → OMITIR (muestra todas)
-                        """.trimIndent()
-                        )
-                        put("default", 10)
+                        put("description", "true si pide tarjetas nuevas o lanzamientos.")
                     }
                 }
-                putJsonArray("required") { add("query"); add("sharedView") }
             }
         ),
         ToolDefinition(
             name = "web_navigate_card",
             description = """
-                Navega a la página de detalle de UNA tarjeta específica.
-                SOLO usar cuando el cliente ELIGE una tarjeta POR NOMBRE después de ver la lista.
-                NUNCA la uses como primera respuesta — primero usa get_cards para mostrar la lista.
-                Anuncia: 'Déjame mostrarte esta tarjeta en detalle'.
+                Navega al detalle de UNA tarjeta. SOLO cuando el cliente ELIGE una
+                por nombre DESPUÉS de ver la lista. Usa el ID de los resultados
+                previos (ej. card-03). NUNCA inventes un ID.
             """.trimIndent(),
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("cardId") {
                         put("type", "string")
-                        put("description", "ID de la tarjeta a mostrar (ej. 'card-03').")
+                        put("description", "ID exacto de la tarjeta de los resultados previos (ej. 'card-03').")
                     }
                 }
                 putJsonArray("required") { add("cardId") }
@@ -451,17 +543,17 @@ class CardServiceFunctions(
         ),
         ToolDefinition(
             name = "web_navigate_cart",
-            description = "Navega a la página del carrito de solicitudes. Úsala cuando el usuario quiera ver las tarjetas en su solicitud."
+            description = "Navega al carrito de solicitudes del usuario."
         ),
         ToolDefinition(
             name = "web_add_to_cart",
-            description = "Añade una tarjeta a la solicitud del usuario. Anuncia: 'Voy a agregar esta tarjeta a tu solicitud'.",
+            description = "Añade una tarjeta al carrito. Usa el ID de resultados previos.",
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("id") {
                         put("type", "string")
-                        put("description", "ID de la tarjeta a añadir (ej. 'card-03').")
+                        put("description", "ID de la tarjeta (ej. 'card-03').")
                     }
                 }
                 putJsonArray("required") { add("id") }
@@ -469,7 +561,7 @@ class CardServiceFunctions(
         ),
         ToolDefinition(
             name = "web_remove_from_cart",
-            description = "Elimina una tarjeta de la solicitud del usuario.",
+            description = "Elimina una tarjeta del carrito.",
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
@@ -483,7 +575,7 @@ class CardServiceFunctions(
         ),
         ToolDefinition(
             name = "web_customize_card",
-            description = "Abre el panel de personalización visual de una tarjeta. Úsala cuando el usuario quiera cambiar color, diseño o efectos. Anuncia: 'Te muestro las opciones para personalizar tu tarjeta'.",
+            description = "Abre el panel de personalización visual de una tarjeta.",
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
@@ -498,65 +590,51 @@ class CardServiceFunctions(
         ToolDefinition(
             name = "get_projects",
             description = """
-                Busca y MUESTRA LA LISTA de proyectos inmobiliarios en pantalla. UNA SOLA llamada.
-                Úsala SIEMPRE que el cliente pida ver, buscar o listar proyectos.
-                NUNCA uses web_navigate_project directamente — primero muestra la lista con esta herramienta.
+                Busca proyectos inmobiliarios y muestra la lista en pantalla.
+                SIEMPRE usar cuando el cliente pide ver, buscar o listar proyectos.
+                NUNCA usar web_navigate_project sin haber llamado get_projects primero.
 
-                REGLAS:
-                - Usa sinónimos en query: "departamento depa flat piso", "casa vivienda chalet"
-                - "Miraflores" / "San Isidro" / etc. → district
-                - "hasta 300 mil" → maxPrice = 300000
-                - "menos de 200 mil" → maxPrice = 200000
-                - "3 dormitorios" → minBedrooms = 3
-                - "2 baños" → minBathrooms = 2
-                - "mínimo 60 metros" / "desde 60m²" → minArea = 60
-                - "entrega inmediata" → status = "Entrega inmediata"
-                - "en planta" → status = "En planta"
-                - "en construcción" → status = "En construcción"
-                - "casa" → type = "Casa", "departamento" → type = "Departamento"
-                - No dupliques en query lo que ya filtras con otros campos.
-                - Cuando el usuario quiera VER proyectos → sharedView = true.
+                IMPORTANTE — FILTROS vs QUERY:
+                - Si el cliente da criterios concretos, usa FILTROS EXACTOS.
+                  NO inventes un query de texto cuando solo hay filtros.
+                - "menos de 300 mil" → maxPrice=300000
+                - "con 2 habitaciones" → minBedrooms=2
+                - "en Miraflores" → district="Miraflores"
+                - "casa" → type="Casa"
+                - "entrega inmediata" → status="Entrega inmediata"
+                - Usa query SOLO para búsqueda libre: "algo con vista al mar"
+                  → query="vista mar playa ocean"
+                - "ver todos" → no pongas query ni filtros
+
+                EJEMPLO: "Quiero proyectos de menos de 300 mil con 2 habitaciones"
+                → maxPrice=300000, minBedrooms=2 (SIN query)
             """.trimIndent(),
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("query") {
                         put("type", "string")
-                        put(
-                            "description", """
-                            Términos con sinónimos (OR implícito).
-                            "depa en la playa" → "playa mar costa vista ocean"
-                            "familiar con jardín" → "familiar jardín áreas verdes niños"
-                            "moderno céntrico" → "moderno contemporáneo céntrico ubicación"
-                            "ver todos" → "*"
-                        """.trimIndent()
-                        )
+                        put("description", "Búsqueda semántica libre con sinónimos. OMITIR si solo usas filtros exactos.")
                     }
                     putJsonObject("district") {
                         put("type", "string")
-                        put(
-                            "description",
-                            "Distrito exacto: Miraflores, San Isidro, Surco, Barranco, La Molina, San Miguel, Magdalena, Jesús María, etc."
-                        )
+                        put("description", "Distrito exacto: Miraflores, San Isidro, Santiago de Surco, Barranco, La Molina, San Miguel, Magdalena del Mar, Jesús María.")
                     }
                     putJsonObject("maxPrice") {
                         put("type", "integer")
-                        put(
-                            "description",
-                            "Precio máximo en soles. 'hasta 300 mil' → 300000. 'hasta medio millón' → 500000."
-                        )
+                        put("description", "Precio máximo en soles. \"hasta 300 mil\" → 300000, \"medio millón\" → 500000.")
                     }
                     putJsonObject("minBedrooms") {
                         put("type", "integer")
-                        put("description", "Mínimo de dormitorios. '3 dormitorios' → 3.")
+                        put("description", "Mínimo de dormitorios. \"2 habitaciones\" → 2, \"3 dormitorios\" → 3.")
                     }
                     putJsonObject("minBathrooms") {
                         put("type", "integer")
-                        put("description", "Mínimo de baños. '2 baños' → 2.")
+                        put("description", "Mínimo de baños. \"2 baños\" → 2.")
                     }
                     putJsonObject("minArea") {
                         put("type", "integer")
-                        put("description", "Área mínima en m². 'mínimo 60 metros' → 60, 'desde 80m²' → 80.")
+                        put("description", "Área mínima en m². \"60 metros\" → 60.")
                     }
                     putJsonObject("status") {
                         put("type", "string")
@@ -566,46 +644,96 @@ class CardServiceFunctions(
                     putJsonObject("type") {
                         put("type", "string")
                         putJsonArray("enum") { add("Departamento"); add("Casa") }
-                        put("description", "Tipo de inmueble.")
-                    }
-                    putJsonObject("sharedView") {
-                        put("type", "boolean")
-                        put("description", "true para mostrar resultados en pantalla.")
-                    }
-                    putJsonObject("topK") {
-                        put("type", "integer")
-                        put(
-                            "description", """
-                            Número de proyectos a mostrar.
-                            SOLO especificar si el usuario pide un número concreto:
-                            "uno" → 1, "los 2 mejores" → 2.
-                            Sin número específico → OMITIR (muestra todos).
-                        """.trimIndent()
-                        )
-                        put("default", 10)
+                        put("description", "\"casa\" → \"Casa\", \"departamento\"/\"depa\" → \"Departamento\".")
                     }
                 }
-                putJsonArray("required") { add("query"); add("sharedView") }
             }
         ),
         ToolDefinition(
             name = "web_navigate_project",
             description = """
-                Navega a la página de detalle de UN proyecto específico.
-                SOLO usar cuando el cliente ELIGE un proyecto POR NOMBRE después de ver la lista.
-                Ejemplo: usuario dice "quiero ver más del Studio Hub" → usa esta herramienta.
-                NUNCA la uses como primera respuesta a una búsqueda — primero usa get_projects para mostrar la lista.
-                Anuncia: 'Déjame mostrarte este proyecto en detalle'.
+                Navega al detalle de UN proyecto. SOLO cuando el cliente ELIGE uno
+                por nombre DESPUÉS de ver la lista. Usa el ID de los resultados
+                previos (ej. proj-08). NUNCA inventes un ID.
             """.trimIndent(),
             parameters = buildJsonObject {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("projectId") {
                         put("type", "string")
-                        put("description", "ID del proyecto (ej. 'proj-01').")
+                        put("description", "ID exacto del proyecto de los resultados previos (ej. 'proj-08').")
                     }
                 }
                 putJsonArray("required") { add("projectId") }
+            }
+        ),
+        ToolDefinition(
+            name = "get_mortgages",
+            description = """
+                Busca créditos hipotecarios y muestra la lista en pantalla.
+                SIEMPRE usar cuando el cliente pide ver, buscar o listar créditos hipotecarios.
+                NUNCA usar web_navigate_mortgage sin haber llamado get_mortgages primero.
+
+                IMPORTANTE — FILTROS vs QUERY:
+                - Si el cliente da criterios concretos, usa FILTROS EXACTOS.
+                - "MiVivienda" → type="MiVivienda"
+                - "crédito compartido" → type="Compartido"
+                - "tasa menor a 8%" → maxRate=8.0
+                - "para primera vivienda" → query="primera vivienda"
+                - "ver todos" → no pongas query ni filtros
+            """.trimIndent(),
+            parameters = buildJsonObject {
+                put("type", "object")
+                putJsonObject("properties") {
+                    putJsonObject("query") {
+                        put("type", "string")
+                        put("description", "Búsqueda semántica libre. OMITIR si solo usas filtros exactos.")
+                    }
+                    putJsonObject("type") {
+                        put("type", "string")
+                        putJsonArray("enum") { add("Tradicional"); add("MiVivienda"); add("Ahorro Local"); add("Compartido") }
+                        put("description", "Tipo de crédito hipotecario.")
+                    }
+                    putJsonObject("maxRate") {
+                        put("type", "number")
+                        put("description", "Tasa TEA máxima. \"menos de 8%\" → 8.0.")
+                    }
+                    putJsonObject("minAmount") {
+                        put("type", "integer")
+                        put("description", "Monto mínimo necesario. \"necesito 200 mil\" → 200000.")
+                    }
+                    putJsonObject("maxAmount") {
+                        put("type", "integer")
+                        put("description", "Monto máximo del crédito.")
+                    }
+                    putJsonObject("minTermYears") {
+                        put("type", "integer")
+                        put("description", "Plazo mínimo en años. \"a 20 años\" → 20.")
+                    }
+                    putJsonObject("currency") {
+                        put("type", "string")
+                        putJsonArray("enum") { add("PEN"); add("USD") }
+                        put("description", "Moneda del crédito.")
+                    }
+                }
+            }
+        ),
+        ToolDefinition(
+            name = "web_navigate_mortgage",
+            description = """
+                Navega al detalle de UN crédito hipotecario. SOLO cuando el cliente
+                ELIGE uno por nombre DESPUÉS de ver la lista. Usa el ID de los
+                resultados previos (ej. mort-02). NUNCA inventes un ID.
+            """.trimIndent(),
+            parameters = buildJsonObject {
+                put("type", "object")
+                putJsonObject("properties") {
+                    putJsonObject("mortgageId") {
+                        put("type", "string")
+                        put("description", "ID exacto del crédito de los resultados previos (ej. 'mort-02').")
+                    }
+                }
+                putJsonArray("required") { add("mortgageId") }
             }
         )
     )

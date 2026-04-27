@@ -3,7 +3,7 @@ import type { ThemeConfig } from "./themeTypes";
 export const theme: ThemeConfig = {
   header: {
     logoByImg: "",
-    logoByName: "cards",
+    logoByName: "Bank",
     displayShoppingCart: true,
     displayUser: true,
   },

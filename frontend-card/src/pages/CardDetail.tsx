@@ -32,10 +32,18 @@ export default function CardDetail() {
     return () => window.removeEventListener("openCardCustomization", handler);
   }, []);
 
-  const { allCards } = useCards();
+  const { allCards, loading } = useCards();
   const { addToCart } = useCart();
 
   const card = allCards.find((c) => c.id === id);
+
+  if (loading || (allCards.length === 0 && !card)) {
+    return (
+      <div className="w-full min-h-screen flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-theme-primary/20 border-t-theme-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!card) {
     return (
@@ -77,7 +85,14 @@ export default function CardDetail() {
     Gold: "bg-theme-gold",
     Internacional: "bg-theme-green",
     Joven: "bg-purple-500",
+    Platinum: "bg-slate-700",
+    Empresarial: "bg-indigo-600",
+    Digital: "bg-sky-500",
+    Cashback: "bg-emerald-600",
+    Premium: "bg-rose-600",
   };
+
+  const categoryLabel = card.cardCategory === "credito" ? "Crédito" : "Débito";
 
   const feeLabel =
     card.annualFee === 0
@@ -122,7 +137,7 @@ export default function CardDetail() {
             to="/tarjetas"
             className="text-gray-500 hover:text-gray-900 font-inter"
           >
-            Tarjetas de Débito
+            Tarjetas
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
           <span className="text-gray-900 font-inter">{card.name}</span>
@@ -130,8 +145,8 @@ export default function CardDetail() {
 
         <div className="flex flex-col gap-5 pt-6">
           <div className="flex flex-col gap-4 px-5">
-            <span className="inline-flex items-center gap-2 px-3 text-white text-sm font-medium rounded-lg bg-theme-secondary w-fit">
-              Tarjeta {card.type}
+            <span className="inline-flex items-center gap-2 px-3 py-0.5 text-white text-sm font-medium rounded-lg bg-theme-secondary w-fit">
+              Tarjeta de {categoryLabel} · {card.type}
             </span>
             <h1 className="text-5xl font-normal leading-tight tracking-tight">
               {card.name}
@@ -143,11 +158,11 @@ export default function CardDetail() {
 
           <div className="p-5">
             <div className="flex gap-0 border-2 border-black/20 rounded-[20px] overflow-hidden bg-white">
-              <div className="relative w-[332px] flex-shrink-0 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+              <div className="relative w-[332px] h-[280px] flex-shrink-0 overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                 <img
                   src={customizedImageUrl ?? card.imageUrl}
                   alt={card.name}
-                  className="w-full h-[280px] object-contain p-8"
+                  className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute bottom-6 left-6">
                   <span
@@ -260,11 +275,11 @@ export default function CardDetail() {
                   onClick={() => navigate(`/tarjeta/${rec.id}`)}
                   className="flex flex-col w-[260px] border-2 border-black/20 rounded-[20px] overflow-hidden bg-white cursor-pointer hover:shadow-lg transition-shadow"
                 >
-                  <div className="relative bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                  <div className="relative h-[140px] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
                     <img
                       src={rec.imageUrl}
                       alt={rec.name}
-                      className="w-full h-[120px] object-contain py-3 px-4"
+                      className="absolute inset-0 w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1 flex flex-col gap-4 p-5 bg-white">
@@ -319,11 +334,11 @@ export default function CardDetail() {
           </div>
         </div>
 
-        <div className="relative flex justify-center items-center bg-gradient-to-br from-theme-primary/5 to-theme-secondary/10 py-12 mt-5 rounded-2xl">
+        <div className="relative h-[380px] mt-5 rounded-2xl overflow-hidden bg-gradient-to-br from-theme-primary/5 to-theme-secondary/10">
           <img
             src={customizedImageUrl ?? card.imageUrl}
             alt={card.name}
-            className="w-[500px] h-[320px] object-contain drop-shadow-2xl"
+            className="absolute inset-0 w-full h-full object-cover"
           />
           <button
             onClick={() => setCustomizationOpen(true)}

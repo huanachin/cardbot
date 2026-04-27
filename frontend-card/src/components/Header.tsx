@@ -1,5 +1,5 @@
-import { ShoppingCart, Package, ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ShoppingCart, Package, ChevronDown, UserRound } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useState, useRef, useEffect } from "react";
 import { useTheme } from "../themes/useTheme";
@@ -10,6 +10,16 @@ export default function Header() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { header } = useTheme();
+  const location = useLocation();
+
+  const navItems = [
+    { to: "/tarjetas", label: "Tarjetas", matchPrefixes: ["/tarjetas", "/tarjeta/"] },
+    { to: "/creditos-hipotecarios", label: "Créditos hipotecarios", matchPrefixes: ["/creditos-hipotecarios", "/credito-hipotecario/"] },
+    { to: "/proyectos", label: "Proyectos inmobiliarios", matchPrefixes: ["/proyectos", "/proyecto/"] },
+  ];
+
+  const isActive = (prefixes: string[]) =>
+    prefixes.some((p) => location.pathname === p || location.pathname.startsWith(p));
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -69,19 +79,26 @@ export default function Header() {
           )}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6">
-          <Link
-            to="/tarjetas"
-            className="text-gray-700 hover:text-theme-primary font-inter font-medium transition-colors"
-          >
-            Tarjetas
-          </Link>
-          <Link
-            to="/proyectos"
-            className="text-gray-700 hover:text-theme-primary font-inter font-medium transition-colors"
-          >
-            Proyectos
-          </Link>
+        <nav className="hidden md:flex items-center gap-2">
+          {navItems.map((item) => {
+            const active = isActive(item.matchPrefixes);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`relative px-3 py-2 font-inter font-medium transition-colors ${
+                  active
+                    ? "text-theme-primary"
+                    : "text-gray-700 hover:text-theme-primary"
+                }`}
+              >
+                {item.label}
+                {active && (
+                  <span className="absolute left-3 right-3 -bottom-0.5 h-0.5 rounded-full bg-theme-primary" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-4">
@@ -107,12 +124,8 @@ export default function Header() {
                 className="flex items-center gap-2 focus:outline-none group"
                 aria-label="Menú de usuario"
               >
-                <div className="w-16 h-16 rounded-full border-[6px] border-theme-primary border-opacity-40 overflow-hidden group-hover:border-opacity-60 transition-all">
-                  <img
-                    src="https://api.builder.io/api/v1/image/assets/TEMP/881bf85a044221920199bfce351a78ca3e77f84d?width=128"
-                    alt="Usuario"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="w-16 h-16 rounded-full bg-theme-primary flex items-center justify-center hover:bg-opacity-90 transition-all">
+                  <UserRound className="w-6 h-6 text-white" />
                 </div>
                 <ChevronDown
                   className={`w-5 h-5 text-theme-primary transition-transform ${

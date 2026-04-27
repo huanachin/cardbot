@@ -33,7 +33,7 @@ export default function WelcomeScreen() {
             <CreditCard className="w-6 h-6 text-white" />
           </div>
           <span className="font-museo text-2xl font-semibold text-theme-primary tracking-tight">
-            NTT Cards
+            NTTBank
           </span>
         </div>
 

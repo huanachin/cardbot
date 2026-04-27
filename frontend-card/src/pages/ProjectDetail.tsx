@@ -1,11 +1,21 @@
-import { ChevronRight, MapPin, BedDouble, Maximize2, Building2, Calendar, CheckCircle, Star, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, MapPin, BedDouble, Maximize2, Building2, Calendar, CheckCircle, Star, ArrowRight, Navigation } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useProjects } from "../hooks/useProjects";
 
 export default function ProjectDetail() {
   const { id } = useParams();
-  const { allProjects } = useProjects();
+  const { allProjects, loading } = useProjects();
   const project = allProjects.find((p) => p.id === id);
+  const [activeImage, setActiveImage] = useState(0);
+
+  if (loading) {
+    return (
+      <div className="w-full min-h-screen flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-theme-primary/20 border-t-theme-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!project) {
     return (
@@ -18,16 +28,30 @@ export default function ProjectDetail() {
     );
   }
 
-  const formattedPriceFrom = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", maximumFractionDigits: 0 }).format(project.priceFrom);
-  const formattedPriceTo = project.priceTo
-    ? new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", maximumFractionDigits: 0 }).format(project.priceTo)
-    : null;
+  const fmt = (n: number) =>
+    new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", maximumFractionDigits: 0 }).format(n);
+
+  const formattedPriceFrom = fmt(project.priceFrom);
+  const formattedPriceTo = project.priceTo ? fmt(project.priceTo) : null;
 
   const statusColors: Record<string, string> = {
     "En planta": "bg-blue-100 text-blue-700",
     "En construcción": "bg-amber-100 text-amber-700",
     "Entrega inmediata": "bg-emerald-100 text-emerald-700",
   };
+
+  const fallbackImage = "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=400&fit=crop";
+  const gallery = [project.imageUrl, ...(project.gallery ?? [])];
+  const heroImage = gallery[activeImage] ?? project.imageUrl;
+
+  // OpenStreetMap embed URL — no API key needed
+  const mapUrl = project.location
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${project.location.lng - 0.005},${project.location.lat - 0.003},${project.location.lng + 0.005},${project.location.lat + 0.003}&layer=mapnik&marker=${project.location.lat},${project.location.lng}`
+    : null;
+
+  const directionsUrl = project.location
+    ? `https://www.google.com/maps/dir/?api=1&destination=${project.location.lat},${project.location.lng}`
+    : null;
 
   return (
     <div className="min-h-screen bg-white">
@@ -37,34 +61,61 @@ export default function ProjectDetail() {
           <div className="flex items-center gap-2 text-sm pb-4 border-b border-gray-100">
             <Link to="/" className="text-gray-500 hover:text-gray-900 font-inter">Inicio</Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
-            <Link to="/proyectos" className="text-gray-500 hover:text-gray-900 font-inter">Proyectos</Link>
+            <Link to="/proyectos" className="text-gray-500 hover:text-gray-900 font-inter">Proyectos inmobiliarios</Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
             <span className="text-gray-900 font-inter">{project.name}</span>
           </div>
 
-          {/* Hero image */}
-          <div className="relative h-[300px] lg:h-[400px] rounded-2xl overflow-hidden bg-gray-100">
-            <img src={project.imageUrl} alt={project.name} className="w-full h-full object-cover"
-              onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=400&fit=crop"; }} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-            <div className="absolute bottom-6 left-6">
-              <span className={`px-3 py-1 text-sm font-semibold rounded-lg ${statusColors[project.status] ?? "bg-gray-100 text-gray-700"}`}>
-                {project.status}
-              </span>
-              <h1 className="text-3xl lg:text-4xl font-inter font-bold text-white mt-3">{project.name}</h1>
-              <div className="flex items-center gap-2 mt-2 text-white/80">
-                <MapPin size={16} />
-                <span className="font-inter">{project.district}, {project.city}</span>
-                <span className="mx-2">|</span>
-                <Building2 size={16} />
-                <span className="font-inter">{project.developer}</span>
+          {/* Hero + thumbnails */}
+          <div className="flex flex-col gap-3">
+            <div className="relative h-[320px] lg:h-[460px] rounded-2xl overflow-hidden bg-gray-100">
+              <img
+                src={heroImage}
+                alt={project.name}
+                className="w-full h-full object-cover"
+                onError={(e) => { (e.target as HTMLImageElement).src = fallbackImage; }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6">
+                <span className={`px-3 py-1 text-sm font-semibold rounded-lg ${statusColors[project.status] ?? "bg-gray-100 text-gray-700"}`}>
+                  {project.status}
+                </span>
+                <h1 className="text-3xl lg:text-4xl font-inter font-bold text-white mt-3">{project.name}</h1>
+                <div className="flex flex-wrap items-center gap-2 mt-2 text-white/90">
+                  <MapPin size={16} />
+                  <span className="font-inter">{project.district}, {project.city}</span>
+                  <span className="mx-2">|</span>
+                  <Building2 size={16} />
+                  <span className="font-inter">{project.developer}</span>
+                </div>
               </div>
             </div>
+
+            {gallery.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {gallery.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveImage(i)}
+                    className={`relative flex-shrink-0 w-24 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                      activeImage === i ? "border-theme-primary ring-2 ring-theme-primary/30" : "border-transparent opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={img}
+                      alt={`${project.name} ${i + 1}`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => { (e.target as HTMLImageElement).src = fallbackImage; }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main content */}
-            <div className="lg:col-span-2 flex flex-col gap-8">
+            <div className="lg:col-span-2 flex flex-col gap-10">
               <p className="text-lg text-gray-700 font-inter leading-relaxed">{project.description}</p>
 
               {/* Stats */}
@@ -94,6 +145,53 @@ export default function ProjectDetail() {
                   </div>
                 )}
               </div>
+
+              {/* Location + Map */}
+              {project.location && (
+                <div>
+                  <h2 className="text-2xl font-semibold font-inter mb-4">Ubicación</h2>
+                  <div className="flex items-start gap-2 mb-4">
+                    <MapPin className="w-5 h-5 text-theme-primary flex-shrink-0 mt-0.5" />
+                    <p className="text-gray-700 font-inter">{project.location.address}</p>
+                  </div>
+
+                  <div className="rounded-2xl overflow-hidden border border-gray-200 bg-gray-100">
+                    {mapUrl && (
+                      <iframe
+                        title={`Mapa ${project.name}`}
+                        src={mapUrl}
+                        className="w-full h-[360px] border-0"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+
+                  {directionsUrl && (
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-2 text-theme-primary font-inter font-medium hover:underline"
+                    >
+                      <Navigation size={16} /> Cómo llegar
+                    </a>
+                  )}
+
+                  {project.location.nearbyPlaces && project.location.nearbyPlaces.length > 0 && (
+                    <div className="mt-6">
+                      <h3 className="text-lg font-semibold font-inter mb-3">Cerca de aquí</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {project.location.nearbyPlaces.map((place, i) => (
+                          <div key={i} className="flex items-center gap-2 text-gray-700 font-inter">
+                            <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                            <span className="text-sm">{place}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Features */}
               <div>

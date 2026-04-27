@@ -144,12 +144,12 @@ class AzureVoiceLiveBridge(
                 put("output_audio_format", "pcm16")
                 put("input_audio_sampling_rate", 24000)
                 putJsonArray("modalities") { add("text"); add("audio") }
-                put("max_response_output_tokens", 800)
+                put("max_response_output_tokens", 4096)
                 putJsonObject("turn_detection") {
                     put("type", "server_vad")
-                    put("threshold", 0.3)
-                    put("prefix_padding_ms", 300)
-                    put("silence_duration_ms", 500)
+                    put("threshold", 0.5)
+                    put("prefix_padding_ms", 500)
+                    put("silence_duration_ms", 700)
                 }
                 put("tools", tools)
             }
@@ -209,7 +209,7 @@ class AzureVoiceLiveBridge(
         }
     }
 
-    private suspend fun processEvent(eventType: String, event: JsonObject) {
+    private fun processEvent(eventType: String, event: JsonObject) {
         when (eventType) {
             "session.created" -> {
                 log.info("Session created, sending configuration...")

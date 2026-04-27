@@ -1,10 +1,12 @@
 package com.ntt.cardbackend.controller
 
 import com.ntt.cardbackend.model.CardItem
+import com.ntt.cardbackend.model.MortgageItem
 import com.ntt.cardbackend.model.ProjectItem
 import com.ntt.cardbackend.provider.ImageEditProvider
 import com.ntt.cardbackend.provider.ImageEditRequest
 import com.ntt.cardbackend.service.CardInventoryProvider
+import com.ntt.cardbackend.service.MortgageInventoryProvider
 import com.ntt.cardbackend.service.ProjectInventoryProvider
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -15,7 +17,8 @@ import org.springframework.web.bind.annotation.*
 class ImageEditController(
     private val imageEditProvider: ImageEditProvider,
     private val cardInventory: CardInventoryProvider,
-    private val projectInventory: ProjectInventoryProvider
+    private val projectInventory: ProjectInventoryProvider,
+    private val mortgageInventory: MortgageInventoryProvider
 ) {
     private val log = LoggerFactory.getLogger(ImageEditController::class.java)
 
@@ -27,6 +30,9 @@ class ImageEditController(
 
     @GetMapping("/projects")
     fun getProjects(): List<ProjectItem> = projectInventory.getAllProjects()
+
+    @GetMapping("/mortgages")
+    fun getMortgages(): List<MortgageItem> = mortgageInventory.getAllMortgages()
 
     @PostMapping("/ai/image/edit")
     suspend fun editImage(@RequestBody request: ImageEditRequest): ResponseEntity<Any> {

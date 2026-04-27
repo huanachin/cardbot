@@ -25,6 +25,22 @@ export interface CardFilters {
   maxFee?: number;
 }
 
+export interface ProjectLocation {
+  address: string;
+  lat: number;
+  lng: number;
+  nearbyPlaces?: string[];
+}
+
+export interface FloorPlan {
+  name: string;
+  bedrooms: number;
+  bathrooms: number;
+  area: number;
+  priceFrom: number;
+  imageUrl: string;
+}
+
 export interface ProjectItem {
   id: string;
   name: string;
@@ -47,6 +63,9 @@ export interface ProjectItem {
   description: string;
   selling_pitch: string;
   imageUrl: string;
+  gallery?: string[];
+  location?: ProjectLocation;
+  floorPlans?: FloorPlan[];
   tags: string[];
   isNew?: boolean;
 }
@@ -59,4 +78,34 @@ export interface ProjectFilters {
   minBedrooms?: number;
   minBathrooms?: number;
   minArea?: number;
+}
+
+export interface MortgageItem {
+  id: string;
+  name: string;
+  type: string;
+  currency: string;
+  rateFrom: number;
+  rateTo?: number;
+  rateType: string;
+  minAmount: number;
+  maxAmount: number;
+  minTermYears: number;
+  maxTermYears: number;
+  financingPct: number;
+  propertyType: string;
+  benefits: string[];
+  requirements: string[];
+  features: string[];
+  description: string;
+  selling_pitch: string;
+  imageUrl: string;
+  tags: string[];
+  isNew?: boolean;
+}
+
+export interface MortgageFilters {
+  type?: string;
+  maxRate?: number;
+  currency?: string;
 }

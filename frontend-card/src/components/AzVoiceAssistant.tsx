@@ -7,7 +7,7 @@ import {
 } from "../utils/audioStreamer";
 import Visualizer from "./Visualizer";
 import { Mic, MicOff, X, Hand, Bot, Settings, AlertCircle, ArrowRight } from "lucide-react";
-import type { CardFilters, DebitCard, ProjectItem } from "@/utils/types";
+import type { CardFilters, DebitCard, ProjectItem, MortgageItem } from "@/utils/types";
 import { useCart } from "@/context/CartContext";
 import { useTheme } from "../themes/useTheme";
 
@@ -17,6 +17,7 @@ interface AzVoiceAssistantProps {
   cardCatalog: DebitCard[];
   setVoiceCardResults: React.Dispatch<React.SetStateAction<DebitCard[] | null>>;
   setVoiceProjectResults: React.Dispatch<React.SetStateAction<ProjectItem[] | null>>;
+  setVoiceMortgageResults: React.Dispatch<React.SetStateAction<MortgageItem[] | null>>;
   setIsVoiceActive: React.Dispatch<React.SetStateAction<boolean>>;
   userName?: string;
 }
@@ -26,6 +27,7 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
   cardCatalog,
   setVoiceCardResults,
   setVoiceProjectResults,
+  setVoiceMortgageResults,
   setIsVoiceActive,
   userName,
 }) => {
@@ -48,7 +50,10 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
     if (prev === "/proyectos" && location.pathname !== "/proyectos") {
       setVoiceProjectResults(null);
     }
-  }, [location.pathname, setVoiceCardResults, setVoiceProjectResults]);
+    if (prev === "/creditos-hipotecarios" && location.pathname !== "/creditos-hipotecarios") {
+      setVoiceMortgageResults(null);
+    }
+  }, [location.pathname, setVoiceCardResults, setVoiceProjectResults, setVoiceMortgageResults]);
 
   const [wsUrl, setWsUrl] = useState(() => {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -63,11 +68,28 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
 
   const streamerRef = useRef<AudioStreamer | null>(null);
   const isStreamingRef = useRef(false);
+  // Track pending function calls so we don't clear the audio buffer
+  // when the follow-up response.created arrives after tool execution.
+  const pendingFunctionCallRef = useRef(false);
+  // Debounce timer for speech_started — avoids instant mute on echo blips.
+  const speechFadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Soft fade: just lowers gain to 0, buffer and incoming data untouched.
-  // Used for speech_started (could be echo — must be reversible).
+  // Soft fade with debounce: delays the fade by 150ms so brief echo blips
+  // (which trigger speech_started then speech_stopped quickly) don't
+  // silence the assistant at all.
   const fadeOutAssistant = useCallback(() => {
-    streamerRef.current?.fadeIncoming(true);
+    if (speechFadeTimerRef.current) return; // already scheduled
+    speechFadeTimerRef.current = setTimeout(() => {
+      streamerRef.current?.fadeIncoming(true);
+      speechFadeTimerRef.current = null;
+    }, 150);
+  }, []);
+
+  const cancelSpeechFade = useCallback(() => {
+    if (speechFadeTimerRef.current) {
+      clearTimeout(speechFadeTimerRef.current);
+      speechFadeTimerRef.current = null;
+    }
   }, []);
 
   const handleInterrupt = useCallback(() => {
@@ -82,6 +104,7 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
     setIsVoiceActive(true);
     setVoiceCardResults(null);
     setVoiceProjectResults(null);
+    setVoiceMortgageResults(null);
     isStreamingRef.current = false;
 
     const wsUrlWithName = userName
@@ -121,19 +144,31 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
             fadeOutAssistant(); // soft fade — no buffer clear, no data drop
             break;
 
-          // ── Speech ended: restore audio fully ──
+          // ── Speech ended: cancel pending fade and restore audio ──
           case "input_audio_buffer.speech_stopped":
-            streamerRef.current?.muteIncoming(false); // full restore
+            cancelSpeechFade();
+            streamerRef.current?.fadeIncoming(false);
             break;
 
-          // ── New response: full reset — clear old buffer, unmute everything ──
+          // ── New response: restore audio. Only clear buffer if this is NOT
+          //    a follow-up response after a function call (where old audio
+          //    from the announcement may still be playing back). ──
           case "response.created":
-            streamerRef.current?.clearBuffer();
-            streamerRef.current?.muteIncoming(false); // resets _inMuted + worklet mute + gain
+            cancelSpeechFade();
+            if (!pendingFunctionCallRef.current) {
+              streamerRef.current?.clearBuffer();
+            }
+            pendingFunctionCallRef.current = false;
+            streamerRef.current?.fadeIncoming(false);
             break;
 
           // ── Tool arguments parsed: handle UI navigation tools ──
           case "response.function_call_arguments.done": {
+            // Signal that the next response.created is a follow-up from this
+            // function call — do NOT clear the playback buffer so the current
+            // audio announcement finishes playing.
+            pendingFunctionCallRef.current = true;
+
             let args: Record<string, string>;
             try { args = JSON.parse(data.arguments); } catch { break; }
 
@@ -145,6 +180,10 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
               case "web_navigate_project":
                 if (locationRef.current.pathname !== `/proyecto/${args.projectId}`)
                   navigate(`/proyecto/${args.projectId}`);
+                break;
+              case "web_navigate_mortgage":
+                if (locationRef.current.pathname !== `/credito-hipotecario/${args.mortgageId}`)
+                  navigate(`/credito-hipotecario/${args.mortgageId}`);
                 break;
               case "web_add_to_cart": {
                 const card = cardCatalog.find((c) => c.id === args.id);
@@ -183,6 +222,13 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
                 setVoiceProjectResults(projects);
               }
             }
+            if (data.functionName === "get_mortgages") {
+              const mortgages = Array.isArray(data.result) ? (data.result as MortgageItem[]) : null;
+              if (mortgages && mortgages.length > 0) {
+                if (locationRef.current.pathname !== "/creditos-hipotecarios") navigate("/creditos-hipotecarios");
+                setVoiceMortgageResults(mortgages);
+              }
+            }
             break;
           }
         }
@@ -210,6 +256,7 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
     isStreamingRef.current = false;
     setVoiceCardResults(null);
     setVoiceProjectResults(null);
+    setVoiceMortgageResults(null);
   };
 
   const toggleUser = () => {
@@ -235,7 +282,7 @@ const AzVoiceAssistant: React.FC<AzVoiceAssistantProps> = ({
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [location.pathname, cartItems, cardFilters, userName]);
 
-  useEffect(() => { return () => { streamerRef.current?.stop(); }; }, []);
+  useEffect(() => { return () => { cancelSpeechFade(); streamerRef.current?.stop(); }; }, [cancelSpeechFade]);
 
   const isStreaming = status === ConnectionStatus.Streaming || status === ConnectionStatus.Connected;
 

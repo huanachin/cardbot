@@ -1,5 +1,6 @@
 package com.ntt.cardbackend.service
 
+import com.ntt.cardbackend.model.CardItem
 import com.ntt.cardbackend.model.ProjectCatalog
 import com.ntt.cardbackend.model.ProjectItem
 import kotlinx.serialization.json.Json
@@ -43,7 +44,7 @@ class ProjectInventoryProvider {
 
     @kotlinx.serialization.Serializable
     private data class FullCatalog(
-        val cards: List<com.ntt.cardbackend.model.CardItem> = emptyList(),
+        val cards: List<CardItem> = emptyList(),
         val projects: List<ProjectItem> = emptyList()
     )
 

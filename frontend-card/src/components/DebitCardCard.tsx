@@ -16,12 +16,17 @@ export default function DebitCardCard({
 }: DebitCard) {
   const navigate = useNavigate();
 
-  const typeColors: Record<DebitCard["type"], string> = {
+  const typeColors: Record<string, string> = {
     Clásica: "bg-theme-cyan",
     Plus: "bg-theme-primary",
     Gold: "bg-theme-gold",
     Internacional: "bg-theme-green",
     Joven: "bg-purple-500",
+    Platinum: "bg-slate-700",
+    Empresarial: "bg-indigo-600",
+    Digital: "bg-sky-500",
+    Cashback: "bg-emerald-600",
+    Premium: "bg-rose-600",
   };
 
   const feeLabel =
@@ -35,11 +40,11 @@ export default function DebitCardCard({
 
   return (
     <div className="flex flex-col w-full max-w-[273px] min-h-[460px] border-2 border-black/20 rounded-[20px] overflow-hidden bg-white hover:shadow-lg transition-shadow">
-      <div className="relative bg-gradient-to-br from-gray-100 to-gray-200">
+      <div className="relative h-[180px] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
         <img
           src={imageUrl}
           alt={name}
-          className="w-full h-[160px] object-contain py-3 px-4"
+          className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute top-2 left-3 flex gap-1 flex-wrap">
           {isNew && (

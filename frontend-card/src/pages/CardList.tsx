@@ -72,7 +72,7 @@ const CardList: React.FC<CardListProps> = ({
               Inicio
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
-            <span className="text-gray-900 font-inter">Tarjetas de Débito</span>
+            <span className="text-gray-900 font-inter">Tarjetas</span>
           </div>
 
           <div className="flex flex-col gap-6">
@@ -84,8 +84,9 @@ const CardList: React.FC<CardListProps> = ({
             </h1>
 
             <p className="text-xl lg:text-[21px] font-inter text-gray-900 leading-relaxed max-w-2xl">
-              Elige la tarjeta de débito que mejor se adapte a tu estilo de vida.
-              Sin sorpresas, con todos los beneficios que mereces.
+              Explora nuestras tarjetas de débito y crédito. Elige la que mejor
+              se adapte a tu estilo de vida, sin sorpresas y con todos los
+              beneficios que mereces.
             </p>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -144,6 +145,25 @@ const CardList: React.FC<CardListProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                      <label className="block text-sm font-inter font-medium text-gray-700 mb-2">
+                        Categoría
+                      </label>
+                      <select
+                        value={tempFilters.cardCategory || ""}
+                        onChange={(e) =>
+                          handleTempFilterChange(
+                            "cardCategory",
+                            e.target.value,
+                          )
+                        }
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg font-inter text-sm focus:outline-none focus:ring-2"
+                      >
+                        <option value="">Todas</option>
+                        <option value="debito">Débito</option>
+                        <option value="credito">Crédito</option>
+                      </select>
+                    </div>
                     <div>
                       <label className="block text-sm font-inter font-medium text-gray-700 mb-2">
                         Tipo de tarjeta
@@ -252,6 +272,18 @@ const CardList: React.FC<CardListProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {filters.cardCategory && (
+                <div className="inline-flex items-center gap-1 px-3 py-1 bg-[#212932] text-white rounded-full text-sm font-inter">
+                  Categoría: {filters.cardCategory === "credito" ? "Crédito" : "Débito"}
+                  <button
+                    onClick={() => removeFilter("cardCategory")}
+                    className="p-1 hover:bg-white/10 rounded-full transition-all"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+
               {filters.type && (
                 <div className="inline-flex items-center gap-1 px-3 py-1 bg-[#212932] text-white rounded-full text-sm font-inter">
                   Tipo: {filters.type}
